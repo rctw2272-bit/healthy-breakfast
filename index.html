@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>20道健康早餐隨機抽籤器</title>
+    <style>
+        :root {
+            --primary-color: #27ae60;
+            --secondary-color: #f39c12;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+        }
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        h1 { color: var(--primary-color); margin-bottom: 10px; font-size: 1.8rem; }
+        .subtitle { color: #7f8c8d; font-size: 0.95rem; margin-bottom: 25px; }
+        
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+        button:hover {
+            background: #219150;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+        button:active { transform: translateY(0); }
+
+        #resultCard {
+            display: none;
+            margin-top: 30px;
+            text-align: left;
+            animation: slideUp 0.5s ease-out;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .recipe-title {
+            color: var(--secondary-color);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: block;
+            text-align: center;
+            font-weight: bold;
+        }
+        .section-label {
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+        .ingredients-box {
+            background: #f9fdfa;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-color);
+            line-height: 1.6;
+        }
+        .steps-list {
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+        .footer-tip {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #95a5a6;
+            font-style: italic;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🍳 早餐吃什麼？</h1>
+        <p class="subtitle">隨機挑選 20 道健康、少油、少鹽食譜</p>
+        
+        <button onclick="pickRecipe()">點我抽籤！</button>
+
+        <div id="resultCard">
+            <span id="rTitle" class="recipe-title"></span>
+            
+            <span class="section-label">🛒 準備食材：</span>
+            <div id="rIngred" class="ingredients-box"></div>
+            
+            <span class="section-label">👨‍🍳 料理步驟：</span>
+            <ol id="rSteps" class="steps-list"></ol>
+            
+            <p class="footer-tip">✨ 堅持健康烹調：少鹽、少糖、優質油脂。</p>
+        </div>
+    </div>
+
+    <script>
+        const recipes = [
+            { t: "酪梨水波蛋全麥吐司", i: "全麥吐司 1 片、熟酪梨 1/2 個、雞蛋 1 顆、黑胡椒、檸檬汁。", s: ["烘烤吐司至微脆。","酪梨去皮壓泥，拌入幾滴檸檬汁鋪在吐司上。","水煮開後轉小火攪動出漩渦，打入蛋煮 3 分鐘撈起。","將水波蛋置於酪梨上，撒上黑胡椒即可。"] },
+            { t: "隔夜奇亞籽燕麥杯", i: "大燕麥片 40g、無糖豆漿 150ml、奇亞籽 1 匙、藍莓、堅果。", s: ["將燕麥、奇亞籽與豆漿在玻璃杯中混勻。","蓋上蓋子放入冰箱冷藏過夜（至少 6 小時）。","食用前鋪上洗淨的藍莓與碎堅果即可。"] },
+            { t: "香蕉燕麥健康鬆餅", i: "熟香蕉 1 根、雞蛋 2 顆、大燕麥片 3 匙（壓碎）。", s: ["香蕉壓成泥，加入雞蛋與燕麥粉拌勻至濃稠。","使用不沾鍋微熱（不需放油），倒入圓餅狀麵糊。","小火煎至表面冒氣泡後翻面，煎至金黃盛盤。"] },
+            { t: "蔬菜雞胸肉全麥捲", i: "全麥捲餅 1 張、水煮雞胸肉 50g、生菜、大番茄。", s: ["雞胸肉撕成絲，番茄切片備用。","捲餅平底鍋微熱。","鋪上生菜、雞絲與番茄後捲起，可加少許黑胡椒。"] },
+            { t: "番茄蘑菇烘蛋", i: "雞蛋 2 顆、小番茄 5 顆、蘑菇 3 朵、菠菜一小把。", s: ["蘑菇切片乾炒逼出水分。","蛋液打散加入炒過的蘑菇與菠菜。","放入烤箱或氣炸鍋 180°C 烤 15 分鐘至表面金黃。"] },
+            { t: "地瓜無糖豆漿組", i: "中型地瓜 1 個、無糖豆漿 300ml、水煮蛋 1 顆。", s: ["地瓜洗淨後連皮蒸熟（纖維質更高）。","準備一顆水煮蛋。","搭配豆漿一起享用，是最簡單的優質澱粉與蛋白組合。"] },
+            { t: "嫩豆腐和風沙拉", i: "嫩豆腐半盒、綜合生菜葉、小黃瓜、低鹽和風醬。", s: ["生菜與小黃瓜洗淨切片。","嫩豆腐切塊放在蔬菜上。","淋上少量和風醬，撒點白芝麻增加香氣。"] },
+            { t: "蘋果起司全麥三明治", i: "全麥吐司 2 片、蘋果半顆、低脂起司 1 片。", s: ["蘋果洗淨連皮切薄片。","吐司夾入起司與蘋果片。","放入熱壓機或平底鍋輕煎至起司微融化。"] },
+            { t: "毛豆藜麥溫沙拉", i: "熟藜麥 1 碗、毛豆仁、紅蘿蔔丁、特級初榨橄欖油。", s: ["藜麥煮熟（可預先煮好備用）。","毛豆與紅蘿蔔丁燙熟撈起。","拌入橄欖油、鹽極少許與黑胡椒攪拌均勻。"] },
+            { t: "南瓜燕麥濃粥", i: "南瓜 100g、大燕麥片 5 匙、低脂牛奶 100ml。", s: ["南瓜切小塊蒸熟壓成泥。","加入燕麥片與牛奶小火煮至濃稠。","可依個人喜好撒上少許肉桂粉或核桃碎。"] },
+            { t: "鮮蝦酪梨生菜杯", i: "白蝦 5 隻、酪梨 1/4 個、蘿美生菜、新鮮檸檬。", s: ["蝦子燙熟去殼瀝乾。","酪梨切小塊。","用生菜葉包裹蝦子與酪梨塊，擠上新鮮檸檬汁。"] },
+            { t: "胡麻豆腐全麥麵", i: "全麥麵條 1 份、豆腐絲、豆芽菜、胡麻醬 1 匙。", s: ["麵條與豆芽菜煮熟後沖涼水增加口感。","加入豆腐絲，倒入一匙胡麻醬。","加入一小匙冷開水拌勻即可。"] },
+            { t: "藍莓優格堅果碗", i: "無糖希臘優格 1 杯、新鮮藍莓、綜合堅果 1 把。", s: ["將優格倒入碗中。","撒上藍莓與敲碎的堅果。","優格的酸與水果甜完美結合，不需加額外砂糖。"] },
+            { t: "鮪魚玉米生菜捲", i: "水煮鮪魚罐頭 1/2 罐、玉米粒、大生菜葉 2-3 片。", s: ["鮪魚瀝乾水分（避免攝取多餘鹽水）。","將鮪魚與玉米粒混勻。","包入洗淨瀝乾的大生菜葉中，像手捲般直接吃。"] },
+            { t: "清蒸玉米配溏心蛋", i: "甜玉米 1 根、雞蛋 1 顆、無糖綠茶 1 杯。", s: ["玉米蒸 10-12 分鐘至熟。","雞蛋放入滾水煮 6 分鐘後泡冷水剝殼（溏心蛋）。","清甜的玉米與蛋香是完美的天然早餐。"] },
+            { t: "黑芝麻豆漿燕麥糊", i: "無糖豆漿 250ml、純黑芝麻粉 2 匙、燕麥片 3 匙。", s: ["豆漿倒入小鍋中與燕麥片小火煮滾。","拌入黑芝麻粉持續攪拌至濃稠。","這是非常補鈣且有飽足感的熱食早餐。"] },
+            { t: "烤鷹嘴豆生菜盤", i: "熟鷹嘴豆、羽衣甘藍、大番茄、紅椒片。", s: ["鷹嘴豆洗淨抹乾，撒胡椒入烤箱 180°C 烤 10 分鐘。","蔬菜洗淨切塊。","將香脆的鷹嘴豆倒入生菜盤中，淋上少許檸檬汁。"] },
+            { t: "雞蛋豆腐蔬菜煎", i: "雞蛋豆腐半盒、青蔥碎、雞蛋 1 顆、噴霧油。", s: ["雞蛋豆腐切厚片，平底鍋噴極少油，煎至兩面金黃。","倒入打散的蛋液與蔥花。","待蛋液凝固後翻面再煎 10 秒即可起鍋。"] },
+            { t: "洋蔥彩椒歐姆蛋", i: "雞蛋 2 顆、洋蔥碎、甜彩椒丁、橄欖油少許。", s: ["小火炒軟洋蔥與彩椒，散發天然甜味。","倒入蛋液，用鍋鏟由外向內輕撥。","趁蛋液半凝固時將其對折，盛盤。"] },
+            { t: "全麥饅頭加蛋組", i: "全麥饅頭 1 個、水煮蛋 1 顆、大番茄 1 顆。", s: ["饅頭蒸熱至蓬鬆。","搭配一顆水煮蛋獲取優質蛋白。","番茄洗淨直接食用，平衡口中乾澀感並補充維生素。"] }
+        ];
+
+        function pickRecipe() {
+            const r = recipes[Math.floor(Math.random() * recipes.length)];
+            
+            // 顯示結果區域
+            const card = document.getElementById('resultCard');
+            card.style.display = 'block';
+
+            // 填入標題與食材
+            document.getElementById('rTitle').innerText = r.t;
+            document.getElementById('rIngred').innerText = r.i;
+            
+            // 填入步驟
+            const stepsList = document.getElementById('rSteps');
+            stepsList.innerHTML = '';
+            r.s.forEach(step => {
+                let li = document.createElement('li');
+                li.innerText = step;
+                stepsList.appendChild(li);
+            });
+
+            // 自動滾動到結果位置（適合手機）
+            window.scrollTo({ top: card.offsetTop - 50, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
